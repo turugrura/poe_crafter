@@ -1,0 +1,103 @@
+22% increased Global Critical Strike Chance
+
+62% increased Evasion Rating
+
++81 to maximum Life
+
+60% increased Armour
+
++140 to maximum Mana
+
+20% increased Rarity of Items found
+
++96% to Fire Resistance
+
++96% to Cold Resistance
+
++96% to Lightning Resistance
+
+41% increased maximum Energy Shield
+
++106 to maximum Energy Shield
+
++90 to Intelligence
+
++98 to Strength
+
++92 to Dexterity
+
++70 to all Attributes
+
+Adds 39 to 64 Cold Damage to Attacks
+
+Adds 52 to 89 Fire Damage to Attacks
+
+Adds 8 to 148 Lightning Damage to Attacks
+
++70% to Chaos Resistance
+
+Adds 8 to 148 Lightning Damage to AttacksAdds 8 to 148 Lightning Damage to Attacks
+
+Adds 8 to 148 Lightning Damage to AttacksAdds 8 to 148 Lightning Damage to Attacks
+
+Adds 8 to 148 Lightning Damage to AttacksAdds 8 to 148 Lightning Damage to AttacksAdds 8 to 148 Lightning Damage to Attacks
+
+52% increased Cold Damage
+
+52% increased Fire Damage
+
+54% increased Spell Damage
+
+Gain 76 Life per Enemy Killed
+
+Gain 90 Mana per Enemy Killed
+
++76% to Global Critical Strike Multiplier
+
+138% increased Mana Regeneration Rate
+
+Regenerate 190.5 Life per second
+
++26% to all Elemental ResistancesGain 6 Life per Enemy Hit with Attacks
+
+Gain 4 Life per Enemy Hit with Attacks
+
+Adds 18 to 45 Physical Damage to Attacks
+
++48% to Damage over Time Multiplier
+
++2 to Level of all Lightning Skill Gems
+
+96% increased Elemental Damage with Attack Skills
+
++956 to Accuracy Rating
+
+40% increased Cast Speed
+
+50% increased Lightning Damage
+
+24% increased Lightning DamageAdds 8 to 148 Lightning Damage to Attacks
+
+0.4% of Physical Attack Damage Leeched as LifeAdds 8 to 148 Lightning Damage to Attacks
+
+Adds 8 to 148 Lightning Damage to Attacks0.42% of Physical Attack Damage Leeched as Life
+
+1.22% of Physical Attack Damage Leeched as Life
+
++2 to Level of all Lightning Skill Gems
+
++36% to all Elemental Resistances
+
++2 to Level of all Chaos Skill Gems
+
++2 to Level of all Lightning Skill Gems
+
+0.72% of Physical Attack Damage Leeched as Mana
+
++2 to Level of all Cold Skill Gems
+
++2 to Level of all Fire Skill Gems
+
++2 to Level of all Physical Skill Gems
+
++2 to Level of all Skill Gems
