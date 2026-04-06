@@ -1,6 +1,8 @@
 import re
 import os
+import sys
 import threading
+import tkinter as tk
 import keyboard
 import pyautogui
 import customtkinter as ctk
@@ -10,6 +12,14 @@ from core.automator import CrafterAutomator
 # App theme config
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
+
+def resource_path(relative_path):
+    """ Get absolute path to resource, works for dev and for PyInstaller """
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
 
 # Valid currencies per mode
 VALID_CURRENCIES = {
@@ -48,9 +58,13 @@ class PoEAutoCrafterApp(ctk.CTk):
     # ------------------------------------------------------------------
     def _load_modifier_suggestions(self):
         suggestions = set()
-        filepath = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'modifiers.example.txt')
+        # Look in the same folder as the exe/script for the example file
+        filepath = resource_path('modifiers.example.txt')
         if not os.path.exists(filepath):
-            return []
+            # Fallback for dev if not in root
+            filepath = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'modifiers.example.txt')
+            if not os.path.exists(filepath):
+                return []
         try:
             with open(filepath, 'r', encoding='utf-8') as f:
                 for line in f:
@@ -62,20 +76,23 @@ class PoEAutoCrafterApp(ctk.CTk):
         return sorted(suggestions)
 
     def _extract_mod_key(self, line):
-        """Strip leading numbers from a modifier line to get the searchable key."""
+        """Strip numbers and common filler words to get a clean searchable mod name."""
         line = line.strip()
         if not line:
             return None
-        # "+163 to maximum Life"  /  "+20% to Global Critical Strike Multiplier"
-        line = re.sub(r'^\+\d[\d,]*\.?\d*%? ', '', line)
-        # "54% increased Evasion Rating"  /  "1.36% of Physical Attack Damage Leeched as Mana"
+        # Strip values: +123, 12%, 12.5, Adds 10 to 20, etc.
+        line = re.sub(r'^[+]?\d[\d,]*\.?\d*%? ', '', line)
         line = re.sub(r'^\d+\.?\d*% ', '', line)
-        # "Adds 10 to 22 Cold Damage to Attacks"
-        line = re.sub(r'^(Adds) \d+ to \d+ ', r'\1 X to X ', line)
-        # "Regenerate 56.3 Life per second"
+        line = re.sub(r'^(Adds) \d+ to \d+ ', '', line)
         line = re.sub(r'^(Regenerate) \d+\.?\d* ', r'\1 ', line)
-        # "Gain 144 Life per Enemy Killed"
         line = re.sub(r'^(Gain) \d+ ', r'\1 ', line)
+
+        # Strip common filler words at the start for better search experience
+        line = re.sub(r'^(to|increased|reduced|more|less) ', '', line, flags=re.I)
+        
+        # Capitalize first letter for neatness
+        if line:
+            line = line[0].upper() + line[1:]
         return line if line else None
 
     # ------------------------------------------------------------------
@@ -194,14 +211,8 @@ class PoEAutoCrafterApp(ctk.CTk):
         row_frame = ctk.CTkFrame(self.mods_list, fg_color="transparent")
         row_frame.pack(fill="x", pady=2)
 
-        combo = ctk.CTkComboBox(
-            row_frame,
-            values=self.modifier_suggestions,
-            width=150,
-            font=ctk.CTkFont(size=12),
-        )
-        combo.set("")
-        combo.pack(side="left", padx=2)
+        cb = ctk.CTkComboBox(row_frame, values=self.modifier_suggestions, width=155)
+        cb.pack(side="left", padx=2)
 
         entry_val = ctk.CTkEntry(row_frame, placeholder_text="Min", width=45)
         entry_val.pack(side="left", padx=2)
@@ -210,7 +221,7 @@ class PoEAutoCrafterApp(ctk.CTk):
                                 command=lambda f=row_frame: self.remove_mod_row(f))
         btn_del.pack(side="right", padx=2)
 
-        self.mod_widgets.append((combo, entry_val, row_frame))
+        self.mod_widgets.append((cb, entry_val, row_frame))
 
     def remove_mod_row(self, frame):
         frame.destroy()
