@@ -30,8 +30,11 @@ class CrafterAutomator:
         self.on_attempt = None
         self.attempts = 0
         self.scour_delay = 200.0
+        self.delay_min = 0.05
+        self.delay_max = 0.10
 
-    def start(self, currency_pos, item_pos, rules, callbacks=None, mode="Normal Spam", scour_delay=200.0, match_mode='all'):
+    def start(self, currency_pos, item_pos, rules, callbacks=None, mode="Normal Spam", scour_delay=200.0, 
+              match_mode='all', delay_min=0.05, delay_max=0.10):
         if self.is_running:
             return
             
@@ -47,10 +50,12 @@ class CrafterAutomator:
 
         self.currency_pos = currency_pos
         self.item_pos = item_pos
-        self.rules = rules
+        self.rules = rules  # Now expected to be a list of group dicts
         self.mode = mode
         self.scour_delay = scour_delay
-        self.match_mode = match_mode
+        self.match_mode = match_mode  # Legacy, but kept for compatibility
+        self.delay_min = delay_min
+        self.delay_max = delay_max
         self.attempts = 0
         
         if callbacks:
@@ -98,7 +103,7 @@ class CrafterAutomator:
 
     def _crafting_loop_normal(self):
         def r_sleep():
-            time.sleep(random.uniform(0.05, 0.10))
+            time.sleep(random.uniform(self.delay_min, self.delay_max))
 
         while self.is_running:
             # 1. Right click currency
@@ -143,7 +148,7 @@ class CrafterAutomator:
                     self.on_item_read(item_text)
             
             # 5. Check if it matches rules
-            is_match = self.parser.parse_item_text(item_text, self.rules, self.match_mode)
+            is_match = self.parser.parse_item_text(item_text, self.rules)
             
             if is_match:
                 self.stop()
@@ -156,7 +161,7 @@ class CrafterAutomator:
 
     def _crafting_loop_alch_scour(self):
         def r_sleep():
-            time.sleep(random.uniform(0.05, 0.10))
+            time.sleep(random.uniform(self.delay_min, self.delay_max))
 
         while self.is_running:
             # 1. Hover on item
@@ -184,7 +189,7 @@ class CrafterAutomator:
                     self.on_item_read(item_text)
 
             # Check if it matches rules
-            is_match = self.parser.parse_item_text(item_text, self.rules, self.match_mode)
+            is_match = self.parser.parse_item_text(item_text, self.rules)
             
             if is_match:
                 self.stop()

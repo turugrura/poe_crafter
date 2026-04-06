@@ -27,13 +27,92 @@ VALID_CURRENCIES = {
     "Alch + Scour": ["Orb of Alchemy"],
 }
 
+class ModifierGroup(ctk.CTkFrame):
+    """A group of modifier rules with its own local AND/OR logic."""
+    def __init__(self, parent, suggestions, on_delete=None):
+        super().__init__(parent, border_width=1, border_color="#444")
+        self.suggestions = suggestions
+        self.on_delete = on_delete
+        self.rows = []
+
+        self.pack(fill="x", padx=10, pady=5)
+        
+        # Header: Name + Mode + Delete button
+        header = ctk.CTkFrame(self, fg_color="#333", height=30)
+        header.pack(fill="x", padx=2, pady=2)
+        
+        ctk.CTkLabel(header, text="Group", font=ctk.CTkFont(size=12, weight="bold")).pack(side="left", padx=10)
+        
+        self.mode_var = ctk.StringVar(value="Match ALL")
+        self.mode_btn = ctk.CTkSegmentedButton(
+            header, values=["Match ALL", "Match ANY"], variable=self.mode_var,
+            font=ctk.CTkFont(size=10), width=140
+        )
+        self.mode_btn.pack(side="left", padx=10, pady=2)
+        
+        if on_delete:
+            del_btn = ctk.CTkButton(header, text="Delete Group", width=80, height=20, 
+                                    fg_color="#800", hover_color="#a00", font=ctk.CTkFont(size=10),
+                                    command=self.delete_me)
+            del_btn.pack(side="right", padx=5)
+
+        # Rows container
+        self.rows_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.rows_frame.pack(fill="x", padx=5, pady=5)
+
+        # Add initial row
+        self.add_row()
+
+        # Add mod row button
+        add_btn = ctk.CTkButton(self, text="+ Add Modifier", width=120, height=24,
+                                fg_color="transparent", border_width=1, font=ctk.CTkFont(size=11),
+                                command=self.add_row)
+        add_btn.pack(pady=(0, 5))
+
+    def add_row(self):
+        row = ctk.CTkFrame(self.rows_frame, fg_color="transparent")
+        row.pack(fill="x", pady=2)
+
+        cb = ctk.CTkComboBox(row, values=self.suggestions, width=150, font=ctk.CTkFont(size=11))
+        cb.pack(side="left", padx=2)
+
+        ev = ctk.CTkEntry(row, placeholder_text="Min", width=45, font=ctk.CTkFont(size=11))
+        ev.pack(side="left", padx=2)
+
+        db = ctk.CTkButton(row, text="X", width=24, height=24, fg_color="#600", hover_color="#800",
+                           command=lambda r=row: self.remove_row(r))
+        db.pack(side="right", padx=2)
+
+        self.rows.append((cb, ev, row))
+
+    def remove_row(self, row_obj):
+        row_obj.destroy()
+        self.rows = [r for r in self.rows if r[2] != row_obj]
+
+    def delete_me(self):
+        if self.on_delete:
+            self.on_delete(self)
+        self.destroy()
+
+    def get_data(self):
+        mods = []
+        for cb, ev, _ in self.rows:
+            text = cb.get().strip()
+            val = ev.get().strip()
+            if text:
+                mods.append({'text': text, 'min_value': val if val else None})
+        return {
+            'mode': 'any' if self.mode_var.get() == "Match ANY" else 'all',
+            'mods': mods
+        }
+
 
 class PoEAutoCrafterApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
         self.title("Path of Exile Auto-Crafter")
-        self.geometry("620x600")
+        self.geometry("700x750")
         self.resizable(False, False)
 
         self.automator = CrafterAutomator()
@@ -133,36 +212,21 @@ class PoEAutoCrafterApp(ctk.CTk):
         mods_frame = ctk.CTkFrame(self)
         mods_frame.grid(row=1, column=1, padx=(10, 20), pady=10, sticky="nsew")
 
-        ctk.CTkLabel(mods_frame, text="2. Desired Modifiers", font=ctk.CTkFont(size=16, weight="bold")).pack(pady=10)
+        ctk.CTkLabel(mods_frame, text="2. Modifier Groups", font=ctk.CTkFont(size=16, weight="bold")).pack(pady=10)
+        ctk.CTkLabel(mods_frame, text="Bot stops if ANY group matches", font=ctk.CTkFont(size=10), text_color="gray").pack()
 
-        # Match mode toggle row
-        match_row = ctk.CTkFrame(mods_frame, fg_color="transparent")
-        match_row.pack(fill="x", padx=10, pady=(0, 5))
+        # Scrollable groups list
+        self.groups_list = ctk.CTkScrollableFrame(mods_frame, width=320, height=350)
+        self.groups_list.pack(padx=10, pady=5, fill="both", expand=True)
 
-        ctk.CTkLabel(match_row, text="Mode:", font=ctk.CTkFont(size=12)).pack(side="left", padx=(0, 6))
+        self.groups = []
 
-        self.match_mode_var = ctk.StringVar(value="Match ALL")
-        match_toggle = ctk.CTkSegmentedButton(
-            match_row,
-            values=["Match ALL", "Match ANY"],
-            variable=self.match_mode_var,
-            font=ctk.CTkFont(size=12),
-            width=180,
-        )
-        match_toggle.pack(side="left")
+        add_group_btn = ctk.CTkButton(mods_frame, text="+ Add New Group", command=self.add_group,
+                                      fg_color="transparent", border_width=1)
+        add_group_btn.pack(pady=(5, 10))
 
-        # Scrollable modifiers list
-        self.mods_list = ctk.CTkScrollableFrame(mods_frame, width=220, height=140)
-        self.mods_list.pack(padx=10, pady=5, fill="both", expand=True)
-
-        self.mod_widgets = []
-
-        add_btn = ctk.CTkButton(mods_frame, text="+ Add Modifier Rule", command=self.add_mod_row,
-                                fg_color="transparent", border_width=1)
-        add_btn.pack(pady=(5, 10))
-
-        # Add a default row
-        self.add_mod_row()
+        # Add initial group
+        self.add_group()
 
         # == CONTROLS ==
         ctrl_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -181,8 +245,24 @@ class PoEAutoCrafterApp(ctk.CTk):
         scour_lbl.pack(side="left", padx=5)
 
         self.scour_delay_var = ctk.StringVar(value="200")
-        scour_entry = ctk.CTkEntry(settings_frame, textvariable=self.scour_delay_var, width=60)
+        scour_entry = ctk.CTkEntry(settings_frame, textvariable=self.scour_delay_var, width=50)
         scour_entry.pack(side="left")
+
+        # Speed Row
+        speed_frame = ctk.CTkFrame(ctrl_frame, fg_color="transparent")
+        speed_frame.pack(fill="x", pady=(0, 10))
+
+        ctk.CTkLabel(speed_frame, text="Click Delay (ms):").pack(side="left", padx=(0, 5))
+        
+        self.delay_min_var = ctk.StringVar(value="50")
+        ctk.CTkEntry(speed_frame, textvariable=self.delay_min_var, width=45).pack(side="left")
+        
+        ctk.CTkLabel(speed_frame, text="to").pack(side="left", padx=5)
+        
+        self.delay_max_var = ctk.StringVar(value="150")
+        ctk.CTkEntry(speed_frame, textvariable=self.delay_max_var, width=45).pack(side="left")
+        
+        ctk.CTkLabel(speed_frame, text="(lower = faster)", font=ctk.CTkFont(size=10), text_color="gray").pack(side="left", padx=10)
 
         # Info Row
         info_frame = ctk.CTkFrame(ctrl_frame, fg_color="transparent")
@@ -205,27 +285,15 @@ class PoEAutoCrafterApp(ctk.CTk):
         self.msg_lbl.pack(pady=(10, 0))
 
     # ------------------------------------------------------------------
-    # Modifier rows
+    # Modifier groups
     # ------------------------------------------------------------------
-    def add_mod_row(self):
-        row_frame = ctk.CTkFrame(self.mods_list, fg_color="transparent")
-        row_frame.pack(fill="x", pady=2)
+    def add_group(self):
+        new_group = ModifierGroup(self.groups_list, self.modifier_suggestions, on_delete=self.remove_group)
+        self.groups.append(new_group)
 
-        cb = ctk.CTkComboBox(row_frame, values=self.modifier_suggestions, width=155)
-        cb.pack(side="left", padx=2)
-
-        entry_val = ctk.CTkEntry(row_frame, placeholder_text="Min", width=45)
-        entry_val.pack(side="left", padx=2)
-
-        btn_del = ctk.CTkButton(row_frame, text="X", width=25, fg_color="red", hover_color="darkred",
-                                command=lambda f=row_frame: self.remove_mod_row(f))
-        btn_del.pack(side="right", padx=2)
-
-        self.mod_widgets.append((cb, entry_val, row_frame))
-
-    def remove_mod_row(self, frame):
-        frame.destroy()
-        self.mod_widgets = [w for w in self.mod_widgets if w[2] != frame]
+    def remove_group(self, group_obj):
+        if group_obj in self.groups:
+            self.groups.remove(group_obj)
 
     # ------------------------------------------------------------------
     # Hotkeys
@@ -323,16 +391,31 @@ class PoEAutoCrafterApp(ctk.CTk):
             self.show_error(err)
             return
 
-        # --- Build rules from UI ---
-        rules = []
-        for combo, entry_val, _ in self.mod_widgets:
-            t = combo.get().strip()
-            v = entry_val.get().strip()
-            if t:
-                rules.append({'text': t, 'min_value': v if v else None})
+        # --- Build rules from Groups ---
+        group_data = []
+        for g in self.groups:
+            data = g.get_data()
+            if data['mods']:
+                group_data.append(data)
 
-        # --- Match mode ---
-        match_mode = 'any' if self.match_mode_var.get() == "Match ANY" else 'all'
+        if not group_data:
+            self.show_error("Please define at least one modifier group with rules.")
+            return
+
+        # --- Get Settings ---
+        try:
+            scour_delay = float(self.scour_delay_var.get())
+        except ValueError:
+            scour_delay = 200.0
+
+        try:
+            d_min = float(self.delay_min_var.get()) / 1000.0
+            d_max = float(self.delay_max_var.get()) / 1000.0
+            # Sanity check
+            if d_min > d_max: d_min = d_max
+            if d_min < 0: d_min = 0
+        except ValueError:
+            d_min, d_max = 0.05, 0.15
 
         callbacks = {
             'started': lambda: self.after(0, self.on_start),
@@ -344,13 +427,10 @@ class PoEAutoCrafterApp(ctk.CTk):
         }
 
         try:
-            try:
-                delay = float(self.scour_delay_var.get())
-            except ValueError:
-                delay = 200.0
             self.automator.start(
-                self.currency_pos, self.item_pos, rules, callbacks,
-                self.mode_var.get(), delay, match_mode
+                self.currency_pos, self.item_pos, group_data, callbacks,
+                mode=self.mode_var.get(), scour_delay=scour_delay,
+                delay_min=d_min, delay_max=d_max
             )
         except Exception as e:
             self.show_error(str(e))

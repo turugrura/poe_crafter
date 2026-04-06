@@ -5,32 +5,33 @@ class ItemParser:
     def __init__(self):
         pass
 
-    def parse_item_text(self, item_text: str, rules: List[Dict[str, Union[str, int]]], match_mode: str = 'all') -> bool:
+    def parse_item_text(self, item_text: str, groups: List[Dict]) -> bool:
         """
-        Parses the item text from clipboard and checks modifier rules.
-        
-        rules format:
+        groups format:
         [
-            {'text': 'to maximum Life', 'min_value': 70},
-            {'text': 'to Fire Resistance', 'min_value': None}
+            {
+                'mode': 'all',  # or 'any'
+                'mods': [
+                    {'text': 'to maximum Life', 'min_value': 70},
+                    ...
+                ]
+            },
+            ...
         ]
         
-        match_mode:
-            'all' - ALL rules must match (AND logic, default)
-            'any' - AT LEAST ONE rule must match (OR logic, "one of")
+        Returns True if AT LEAST ONE group matches its internal requirements.
         """
         if not item_text or "Rarity:" not in item_text:
             return False
 
         lines = [line.strip() for line in item_text.split('\n') if line.strip()]
 
-        active_rules = [r for r in rules if r.get('text', '').strip()]
-        if not active_rules:
-            return False
-
         def check_rule(rule):
             target_text = rule.get('text', '').lower()
             min_value = rule.get('min_value')
+            if not target_text:
+                return False
+                
             for line in lines:
                 line_lower = line.lower()
                 if target_text in line_lower:
@@ -41,16 +42,26 @@ class ItemParser:
                         if numbers:
                             try:
                                 extract_val = int(numbers[0])
+                                # Compare absolute value for negative ranges (e.g., -5% reduced)
                                 if abs(extract_val) >= int(min_value):
                                     return True
                             except ValueError:
                                 pass
             return False
 
-        if match_mode == 'any':
-            return any(check_rule(r) for r in active_rules)
-        else:
-            return all(check_rule(r) for r in active_rules)
+        def check_group(group):
+            mode = group.get('mode', 'all')
+            mods = group.get('mods', [])
+            if not mods:
+                return False
+            
+            if mode == 'any':
+                return any(check_rule(r) for r in mods)
+            else:
+                return all(check_rule(r) for r in mods)
+
+        # Main logic: stop if ANY group matches
+        return any(check_group(g) for g in groups if g.get('mods'))
 
 def test_parser():
     sample_text = """
@@ -72,25 +83,60 @@ def test_parser():
     
     parser = ItemParser()
     
-    # Should pass
-    rules1 = [
-        {'text': 'to maximum life', 'min_value': 70},
-        {'text': 'fire resistance', 'min_value': 40}
+    # Should pass (Group 1 matches ALL)
+    groups1 = [
+        {
+            'mode': 'all',
+            'mods': [
+                {'text': 'to maximum life', 'min_value': 70},
+                {'text': 'fire resistance', 'min_value': 40}
+            ]
+        }
     ]
-    assert parser.parse_item_text(sample_text, rules1) == True
+    assert parser.parse_item_text(sample_text, groups1) == True
+    
+    # Should pass (Group 2 matches ANY)
+    groups2 = [
+        {
+            'mode': 'any',
+            'mods': [
+                {'text': 'lightning resistance', 'min_value': 50}, # False
+                {'text': 'fire resistance', 'min_value': 40}     # True
+            ]
+        }
+    ]
+    assert parser.parse_item_text(sample_text, groups2) == True
     
     # Should fail (Life < 80)
-    rules2 = [
-        {'text': 'to maximum life', 'min_value': 80}
+    groups3 = [
+        {
+            'mode': 'all',
+            'mods': [{'text': 'to maximum life', 'min_value': 80}]
+        }
     ]
-    assert parser.parse_item_text(sample_text, rules2) == False
+    assert parser.parse_item_text(sample_text, groups3) == False
     
-    # Should fail (missing mod)
-    rules3 = [
-        {'text': 'cold resistance', 'min_value': None}
+    # Complex case: (A & B) or (C)
+    # Group 1: Life > 80 AND Fire > 40 (Fail)
+    # Group 2: Chaos > 20 (Pass)
+    groups_complex = [
+        {
+            'mode': 'all',
+            'mods': [
+                {'text': 'life', 'min_value': 80},
+                {'text': 'fire resistance', 'min_value': 40}
+            ]
+        },
+        {
+            'mode': 'any',
+            'mods': [{'text': 'chaos resistance', 'min_value': 20}]
+        }
     ]
-    assert parser.parse_item_text(sample_text, rules3) == False
+    assert parser.parse_item_text(sample_text, groups_complex) == True
+    print("All parser tests passed!")
 
 if __name__ == "__main__":
     test_parser()
-    print("Parser tests passed!")
+    
+if __name__ == "__main__":
+    test_parser()
