@@ -63,6 +63,42 @@ class ItemParser:
         # Main logic: stop if ANY group matches
         return any(check_group(g) for g in groups if g.get('mods'))
 
+    def extract_modifiers(self, item_text: str) -> List[str]:
+        """
+        Extracts only the modifier lines (Implicit/Explicit/Enchant) from raw POE item text.
+        Skips headers (Rarity, Class), requirements, and level info.
+        """
+        if not item_text:
+            return []
+            
+        lines = [line.strip() for line in item_text.split('\n') if line.strip()]
+        modifiers = []
+        
+        skip_words = [
+            "Item Class:", "Rarity:", "Requirements:", "Level:", "Item Level:", 
+            "--------", "Quality:", "Sockets:", "Corrupted", "Mirrored", "Split", "Note:"
+        ]
+        
+        # Heuristic: Modifiers are usually in blocks between --------
+        # and they don't look like headers. 
+        # For simplicity, we just filter out known non-modifier lines.
+        for line in lines:
+            if any(line.startswith(word) for word in skip_words):
+                continue
+            
+            # Skip the first few lines (Item name and base type)
+            # We can detect these because they usually don't have numbers
+            # but some bases do. A better check:
+            # Skip if it's the 3rd or 4th line and lacks numbers/+/%
+            # But simpler: just check if it contains common modifier keywords
+            mod_keywords = ["+", "-", "%", "increased", "reduced", "added", "maximum", "to", "regenerate", "gain"]
+            if any(key in line.lower() for key in mod_keywords) or re.search(r'\d', line):
+                # Also double check it's not a Requirement line (already handled by skip_words but just in case)
+                if not any(sw in line for sw in ["Level", "Strength", "Dexterity", "Intelligence"]):
+                    modifiers.append(line)
+        
+        return modifiers
+
 def test_parser():
     sample_text = """
     Rarity: Rare

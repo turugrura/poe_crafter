@@ -1,0 +1,76 @@
+example:
+  - |
+    Item Class: Amulets
+    Rarity: Rare
+    Grim Torc
+    Focused Amulet
+    --------
+    Quality (Critical Modifiers): +20% (augmented)
+    --------
+    Requirements:
+    Level: 65
+    --------
+    Item Level: 86
+    --------
+    Allocates As The Mountain (enchant)
+    --------
+    -1 Prefix Modifier allowed (implicit)
+    -2 Suffix Modifiers allowed (implicit)
+    Implicit Modifiers Cannot Be Changed (implicit)
+    100% increased Explicit Modifier magnitudes (implicit)
+    --------
+    -171% to Global Critical Strike Multiplier
+    +120 to maximum Energy Shield
+    +4 to Level of all Skill Gems
+    --------
+    Mirrored
+    --------
+    Split
+  - |
+    Item Class: Amulets
+    Rarity: Rare
+    Rapture Rosary
+    Citrine Amulet
+    --------
+    Requirements:
+    Level: 64
+    --------
+    Item Level: 76
+    --------
+    Allocates Testudo (enchant)
+    --------
+    +23 to Strength and Dexterity (implicit)
+    --------
+    +38 to Dexterity
+    +126 to maximum Life
+    +47 to maximum Mana
+    0.3% of Physical Attack Damage Leeched as Mana
+    Gain 3 Life per Enemy Hit with Attacks
+    Non-Channelling Skills have -6 to Total Mana Cost (crafted)
+  - |
+    Item Class: Amulets
+    Rarity: Unique
+    Bonemeld
+    Marble Amulet
+    --------
+    Quality (Attribute Modifiers): +20% (augmented)
+    --------
+    Requirements:
+    Level: 74
+    --------
+    Item Level: 85
+    --------
+    Allocates As The Mountain (enchant)
+    --------
+    Regenerate 1.57% of Life per second (implicit)
+    --------
+    +24 to all Attributes
+    +2 to Level of all Minion Skill Gems
+    -2% to all Resistances per Minion from your Non-Vaal Skills
+    4% increased Defences per Minion from your Non-Vaal Skills
+    Minions gain added Resistances equal to 50% of your Resistances
+    --------
+    Hills of stark and jagged white it walks,
+    scratching your ribs without, within.
+    The Fiend has naught but Empty Eyes,
+    though sees you, it does, indeed.

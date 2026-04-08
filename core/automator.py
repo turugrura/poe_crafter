@@ -71,6 +71,13 @@ class CrafterAutomator:
         if self.on_started:
             self.on_started()
             
+        # Clear log file at start
+        try:
+            with open("raw_items.txt", "w", encoding="utf-8") as f:
+                f.write("--- NEW CRAFTING SESSION ---\n\n")
+        except Exception:
+            pass
+
         self.thread = threading.Thread(target=self._crafting_loop)
         self.thread.daemon = True
         self.thread.start()
@@ -139,10 +146,12 @@ class CrafterAutomator:
             if self.on_attempt:
                 self.on_attempt(self.attempts)
 
-            # Save raw data & dispatch event
+            # Save refined modifiers & dispatch event
             if item_text and item_text.strip():
-                with open("raw_items.txt", "a", encoding="utf-8") as f:
-                    f.write(item_text.strip() + "\n\n---ITEM_DELIMITER---\n\n")
+                mods = self.parser.extract_modifiers(item_text)
+                if mods:
+                    with open("raw_items.txt", "a", encoding="utf-8") as f:
+                        f.write("\n".join(mods) + "\n\n---ITEM_DELIMITER---\n\n")
                 
                 if self.on_item_read:
                     self.on_item_read(item_text)
@@ -181,10 +190,12 @@ class CrafterAutomator:
             if self.on_attempt:
                 self.on_attempt(self.attempts)
 
-            # Save raw data & dispatch event
+            # Save refined modifiers & dispatch event
             if item_text and item_text.strip():
-                with open("raw_items.txt", "a", encoding="utf-8") as f:
-                    f.write(item_text.strip() + "\n\n---ITEM_DELIMITER---\n\n")
+                mods = self.parser.extract_modifiers(item_text)
+                if mods:
+                    with open("raw_items.txt", "a", encoding="utf-8") as f:
+                        f.write("\n".join(mods) + "\n\n---ITEM_DELIMITER---\n\n")
                 if self.on_item_read:
                     self.on_item_read(item_text)
 

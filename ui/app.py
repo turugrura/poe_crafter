@@ -6,6 +6,7 @@ import tkinter as tk
 import keyboard
 import pyautogui
 import customtkinter as ctk
+import yaml
 
 from core.automator import CrafterAutomator
 
@@ -106,6 +107,11 @@ class ModifierGroup(ctk.CTkFrame):
             'mods': mods
         }
 
+    def update_suggestions(self, new_suggestions):
+        self.suggestions = new_suggestions
+        for cb, _, _ in self.rows:
+            cb.configure(values=new_suggestions)
+
 
 class PoEAutoCrafterApp(ctk.CTk):
     def __init__(self):
@@ -125,9 +131,11 @@ class PoEAutoCrafterApp(ctk.CTk):
         self.item_pos = None
         self.currency_name = "Unknown Currency"
         self.base_item_name = "Unknown Item"
+        self.item_class = "Unknown"
 
-        # Load modifier suggestions from file
-        self.modifier_suggestions = self._load_modifier_suggestions()
+        # Load modifier suggestions from files and templates
+        self.template_suggestions = self._load_template_suggestions()
+        self.modifier_suggestions = self._load_modifier_suggestions() # Global default
 
         self._build_ui()
         self._setup_hotkeys()
@@ -135,23 +143,56 @@ class PoEAutoCrafterApp(ctk.CTk):
     # ------------------------------------------------------------------
     # Modifier suggestion loader
     # ------------------------------------------------------------------
+    def _load_template_suggestions(self):
+        """Loads modifiers from YAML files in item_class_templates directory."""
+        templates = {}
+        template_dir = resource_path('item_class_templates')
+        if not os.path.exists(template_dir):
+            return {}
+            
+        for filename in os.listdir(template_dir):
+            if filename.endswith('.yaml') or filename.endswith('.yml'):
+                filepath = os.path.join(template_dir, filename)
+                try:
+                    with open(filepath, 'r', encoding='utf-8') as f:
+                        data = yaml.safe_load(f)
+                        if data and 'example' in data:
+                            # Detect class from first example
+                            first_example = data['example'][0]
+                            match = re.search(r'Item Class: (.+)', first_example)
+                            if match:
+                                item_class = match.group(1).strip()
+                                mods = set()
+                                for example in data['example']:
+                                    # Use parser logic to extract mods
+                                    extracted = self.automator.parser.extract_modifiers(example)
+                                    for m in extracted:
+                                        key = self._extract_mod_key(m)
+                                        if key: mods.add(key)
+                                templates[item_class] = sorted(list(mods))
+                except Exception as e:
+                    print(f"Error loading template {filename}: {e}")
+        return templates
+
     def _load_modifier_suggestions(self):
         suggestions = set()
-        # Look in the same folder as the exe/script for the example file
+        # Add all from templates as a base if no item selected
+        for class_mods in self.template_suggestions.values():
+            suggestions.update(class_mods)
+            
+        # Look in the same folder as the exe/script for the legacy example file
         filepath = resource_path('modifiers.example.txt')
         if not os.path.exists(filepath):
-            # Fallback for dev if not in root
             filepath = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'modifiers.example.txt')
-            if not os.path.exists(filepath):
-                return []
-        try:
-            with open(filepath, 'r', encoding='utf-8') as f:
-                for line in f:
-                    key = self._extract_mod_key(line)
-                    if key:
-                        suggestions.add(key)
-        except Exception:
-            pass
+        
+        if os.path.exists(filepath):
+            try:
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    for line in f:
+                        key = self._extract_mod_key(line)
+                        if key: suggestions.add(key)
+            except Exception:
+                pass
         return sorted(suggestions)
 
     def _extract_mod_key(self, line):
@@ -338,9 +379,17 @@ class PoEAutoCrafterApp(ctk.CTk):
         if name != "Unknown":
             self.currency_name = name
             self.lbl_curr.configure(text=f"Currency: {name} ({self.currency_pos[0]}, {self.currency_pos[1]})")
+            
+            # Auto-detect mode
+            if "Orb of Alchemy" in name:
+                self.mode_var.set("Alch + Scour")
+                self.show_message(f"Alchemy detected -> Mode: Alch + Scour", "cyan")
+            else:
+                self.mode_var.set("Normal Spam")
+                self.show_message(f"Currency detected -> Mode: Normal Spam", "cyan")
         else:
             self.lbl_curr.configure(text=f"Currency Pos: {self.currency_pos[0]}, {self.currency_pos[1]}")
-        self.show_message("Currency position set!", "green")
+            self.show_message("Currency position set!", "green")
 
     def set_item_pos(self):
         pos = pyautogui.position()
@@ -355,12 +404,34 @@ class PoEAutoCrafterApp(ctk.CTk):
         import pyperclip
         text = pyperclip.paste()
         name = self.parse_poe_name(text)
+        
+        # Detect Item Class
+        match = re.search(r'Item Class: (.+)', text)
+        if match:
+            new_class = match.group(1).strip()
+            if new_class != self.item_class:
+                self.item_class = new_class
+                # Update suggestions based on class
+                if self.item_class in self.template_suggestions:
+                    self.modifier_suggestions = self.template_suggestions[self.item_class]
+                    self.show_message(f"Detected Class: {self.item_class} (Found {len(self.modifier_suggestions)} mods)", "cyan")
+                else:
+                    # Fallback to all suggestions if class unknown or empty
+                    self.modifier_suggestions = self._load_modifier_suggestions()
+                    self.show_message(f"Detected Class: {self.item_class} (Using global mods)", "yellow")
+                
+                # Refresh all UI combo boxes
+                for group in self.groups:
+                    group.update_suggestions(self.modifier_suggestions)
+
         if name != "Unknown":
             self.base_item_name = name
             self.lbl_item.configure(text=f"Item: {name} ({self.item_pos[0]}, {self.item_pos[1]})")
         else:
             self.lbl_item.configure(text=f"Item Pos: {self.item_pos[0]}, {self.item_pos[1]}")
-        self.show_message("Item position set!", "green")
+        
+        if not match:
+            self.show_message("Item position set!", "green")
 
     # ------------------------------------------------------------------
     # Crafting toggle + validation

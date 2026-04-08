@@ -1,0 +1,84 @@
+example:
+  - |
+    Item Class: Jewels
+    Rarity: Rare
+    Honour Essence
+    Small Cluster Jewel
+    --------
+    Requirements:
+    Level: 54
+    --------
+    Item Level: 83
+    --------
+    Adds 2 Passive Skills (enchant)
+    Added Small Passive Skills grant: 15% increased Armour (enchant)
+    --------
+    Added Small Passive Skills also grant: +4 to Dexterity
+    Added Small Passive Skills also grant: +2% to all Elemental Resistances
+    Added Small Passive Skills also grant: +28 to Evasion
+    1 Added Passive Skill is Enduring Composure
+    --------
+    Place into an allocated Small, Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.
+  - |
+    Item Class: Jewels
+    Rarity: Rare
+    Honour Prism
+    Medium Cluster Jewel
+    --------
+    Requirements:
+    Level: 54
+    --------
+    Item Level: 77
+    --------
+    Adds 5 Passive Skills (enchant)
+    1 Added Passive Skill is a Jewel Socket (enchant)
+    Added Small Passive Skills grant: Minions have 12% increased maximum Life (enchant)
+    --------
+    Added Small Passive Skills also grant: +3% to Chaos Resistance
+    Added Small Passive Skills also grant: +4 to Maximum Life
+    Added Small Passive Skills also grant: +2 to Strength
+    1 Added Passive Skill is Blessed Rebirth
+    --------
+    Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.
+  - |
+    Item Class: Jewels
+    Rarity: Rare
+    Dusk Stone
+    Large Cluster Jewel
+    --------
+    Requirements:
+    Level: 67
+    --------
+    Item Level: 84
+    --------
+    Adds 8 Passive Skills (enchant)
+    2 Added Passive Skills are Jewel Sockets (enchant)
+    Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+    --------
+    Added Small Passive Skills also grant: +3% to all Elemental Resistances
+    Added Small Passive Skills also grant: +12 to Maximum Energy Shield
+    1 Added Passive Skill is Call to the Slaughter
+    1 Added Passive Skill is Feasting Fiends
+    --------
+    Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.
+  - |
+    Item Class: Jewels
+    Rarity: Rare
+    Soul Curio
+    Large Cluster Jewel
+    --------
+    Requirements:
+    Level: 67
+    --------
+    Item Level: 84
+    --------
+    Adds 8 Passive Skills (enchant)
+    2 Added Passive Skills are Jewel Sockets (enchant)
+    Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+    --------
+    Added Small Passive Skills also grant: 3% increased Damage
+    Added Small Passive Skills also grant: Minions have 1% increased Attack and Cast Speed
+    Added Small Passive Skills also grant: +4 to Strength
+    Added Small Passive Skills have 35% increased Effect
+    --------
+    Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.
